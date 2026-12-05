@@ -29,8 +29,7 @@ def test_create_user(client):
 def test_read_with_users(client, user, token):
     user_schema = UserPublic.model_validate(user).model_dump()
     response = client.get(
-        '/users/',
-         headers={'Authorization': f'Bearer {token}'}
+        '/users/', headers={'Authorization': f'Bearer {token}'}
     )
     # essa requisição users deu certo?
     assert response.status_code == HTTPStatus.OK
@@ -54,6 +53,7 @@ def test_update_user(client, user, token):
         'id': 1,
     }
 
+
 def test_update_integrity_error(client, user, token):
     response = client.put(
         f'/users/{user.id}',
@@ -76,7 +76,6 @@ def test_delete_user(client, user, token):
     response = client.delete(
         f'/users/{user.id}',
         headers={'Authorization': f'Bearer {token}'},
-
-        )
+    )
     assert response.status_code == HTTPStatus.OK
     assert response.json() == {'message': 'User deleted'}

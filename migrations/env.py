@@ -7,11 +7,11 @@ from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from fastapi_zero.models import Base
-from fastapi_zero.settings import DatabaseSettings
+from fastapi_zero.settings import Settings
 
 config = context.config
 
-settings = DatabaseSettings()
+settings = Settings()
 config.set_main_option('sqlalchemy.url', settings.DATABASE_URL)
 
 if config.config_file_name is not None:
