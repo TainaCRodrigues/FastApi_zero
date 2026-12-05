@@ -2,14 +2,16 @@ from contextlib import contextmanager
 from datetime import datetime
 
 import pytest
+import pytest_asyncio
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
-from sqlalchemy.orm import Session
+from sqlalchemy import  event
+from sqlalchemy.ext.asyncio import AsyncSession,create_async_engine
 from sqlalchemy.pool import StaticPool
 
 from fastapi_zero.app import app
 from fastapi_zero.database import get_session
 from fastapi_zero.models import Base, User
+from fastapi_zero.settings import Settings
 from fastapi_zero.security import get_password_hash
 
 
@@ -25,19 +27,25 @@ def client(session):
     app.dependency_overrides.clear()
 
 
-@pytest.fixture
-def session():
-    engine = create_engine(
+@pytest_asyncio.fixture
+async def session():
+    engine = create_async_engine(
         'sqlite:///:memory:',
         connect_args={'check_same_thread': False},
         poolclass=StaticPool,
     )
-    # Cria no banco as tabelas registradas que ainda não existem
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        yield session
-    # apaga tudo
-    Base.metadata.drop_all(engine)
+   
+   
+    async with engine.begin() as conn: 
+        await conn.run_sync(Base.metadata.create_all)
+
+        
+    async with AsyncSession(engine, expire_on_commit=False) as session:
+       yield session
+
+        
+    async with engine.begin() as conn:   
+        await conn.run_sync( Base.metadata.drop_all(engine))
 
 
 @contextmanager
@@ -60,13 +68,13 @@ def mock_db_time():
     return _mock_db_time
 
 
-@pytest.fixture
-def user(session):
+@pytest_asyncio.fixture
+async def user(session):
     password = 'mysenha'
     user = User(username='Teste', email='test@test.com', password=get_password_hash(password))
     session.add(user)
-    session.commit()
-    session.refresh(user)
+    await session.commit()
+    await session.refresh(user)
 
     user.clean_password = password
     return user
@@ -75,7 +83,11 @@ def user(session):
 @pytest.fixture
 def token(client, user):
     response = client.post(
-        '/token',
+        '/auth/token',
         data={'username': user.email, 'password': user.clean_password}
     )
     return response.json()['access_token']
+
+@pytest.fixture
+def settings():
+   return Settings()

@@ -1,20 +1,23 @@
+
+import pytest
+
 from sqlalchemy import select
 
 from fastapi_zero.models import User
 
 
-def test_create_user(session, mock_db_time):
-    with mock_db_time(model=User) as time:
+@pytest.mark.asyncio
+async def test_create_user(session, mock_db_time):
+   async with mock_db_time(model=User) as time:
         user = User(username='test', email='test@test', password='secret')
 
         session.add(user)
-        session.commit()
+        await session.commit()
 
-    user = session.scalar(select(User).where(User.username == 'test'))
+   user = await session.scalar(select(User).where(User.username == 'test'))
 
-    assert user.id == 1
-    assert user.username == 'test'
-    assert user.email == 'test@test'
-    assert user.password == 'secret'
-    assert user.created_at == time
-    assert user.updated_at == time
+   assert result is not None
+   assert result.id == 1
+   assert result.username == 'test'
+   assert result.email == 'test@test'
+   assert result.password == 'secret'

@@ -1,7 +1,6 @@
 from http import HTTPStatus
 
-from fastapi import  FastAPI, HTTPException
-
+from fastapi import  FastAPI
 from fastapi_zero.schemas import Message
 from fastapi_zero.routers import auth,users
 

@@ -8,14 +8,13 @@ from jwt import DecodeError, decode, encode
 from sqlalchemy import select
 
 from fastapi_zero.database import get_session
+from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi_zero.models import User
-
-SECRET_KEY = 'your-very-secret-and-exclusive-key'
-ALGORITHM = 'HS256'
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
+from fastapi_zero.settings import Settings
 
 
 pwd_context = PasswordHash.recommended()
+settings = Settings()
 
 
 def get_password_hash(password: str):
@@ -29,22 +28,26 @@ def verify_password(plain_password: str, hashed_password: str):
 def create_access_token(data: dict):
     to_encode = data.copy()
     expire = datetime.now(tz=ZoneInfo('UTC')) + timedelta(
-        minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+        minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
     )
 
     to_encode.update({'exp': expire})
 
-    encode_jwt = encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    encode_jwt = encode(
+        to_encode, 
+        settings.SECRET_KEY, 
+        algorithm=settings.ALGORITHM
+        )
 
     return encode_jwt
 
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl='token')
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl='auth/token')
 
 
-def get_current_user(
-    session=Depends(get_session),
-    token: str = depends(oauth2_scheme)
+async def get_current_user(
+    AsyncSession = Depends(get_session),
+    token: str = Depends(oauth2_scheme)
 ):
   credentials_exception = HTTPException(
     status_code=HTTPStatus.Unauthorized,
@@ -52,13 +55,13 @@ def get_current_user(
     headers={'WWW-Authenticate': 'Bearer'},
   )
   try:
-     payload = decode(token, SECRET_KEY, algorithms=ALGORITHM)
+     payload = decode(token, settings.SECRET_KEY, algorithms=settings.ALGORITHM)
      subject_email = payload.get('sub')
      if not subject_email:
         raise credentials_exception
   except DecodeError:
         raise credentials_exception
-  user = session.scalar(
+  user = await session.scalar(
     select(User).where(User.email == subject_email)
   )
   if not user:

@@ -1,12 +1,15 @@
 from http import HTTPStatus
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException,Query
+from typing import Annotated
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from fastapi_zero.database import get_session
+from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi_zero.models import User
 from fastapi_zero.schemas import (
+    FilterPage,
     Message,
     UserList,
     UserPublic,
@@ -18,11 +21,13 @@ from fastapi_zero.security import (
 )
 
 app = APIRouter(prefix='/users', tags=['users'])
+Session = Annotated[AsyncSession, Depends(get_session)]
+CurrentUser = Annotated[User,Depends(get_current_user)]
 
 
 @app.post('/', status_code=201, response_model=UserPublic)
-def create_users(user: UserSchemas, session=Depends(get_session)):
-    db_user = session.scalar(
+async def create_users(user: UserSchemas,session: Session):
+    db_user = await session.scalar(
         select(User).where(
             (User.username == user.username) | (User.email == user.email)
         )
@@ -47,24 +52,32 @@ def create_users(user: UserSchemas, session=Depends(get_session)):
     )
 
     session.add(db_user)
-    session.commit()
-    session.refresh(db_user)
+    await session.commit()
+    await session.refresh(db_user)
 
     return db_user
 
 
 @app.get('/', response_model=UserList)
-def read_users(limit: int = 10, offset: int = 0, session=Depends(get_session), current_user=Depends(get_current_user)):
-    user = session.scalars(select(User).limit(limit).offset(offset))
+async def read_users(
+    session: Session,
+    current_user: CurrentUser, 
+    filter_users : Annotated[FilterPage,Query()]
+):
+    query = await session.scalars(
+        select(User).limit(filter_users.limit).offset(filter_users.offset)
+        )
+    user = query.all()
+
     return {'users': user}
 
 
 @app.put('/{user_id}', response_model=UserPublic)
-def update_user(
+async def update_user(
      user_id: int,
      user: UserSchemas,
-     session=Depends(get_session),
-     current_user=Depends(get_current_user)
+     session: Session,
+     current_user: CurrentUser
     ):
     if current_user.id != user_id:
         raise HTTPException(
@@ -77,8 +90,8 @@ def update_user(
         current_user.password = get_password_hash(user.password)
 
         session.add(current_user)
-        session.commit()
-        session.refresh(current_user)
+        await session.commit()
+        await session.refresh(current_user)
 
         return current_user
     except IntegrityError:
@@ -89,16 +102,16 @@ def update_user(
 
 
 @app.delete('/{user_id}', response_model=Message)
-def delete_user(
+async def delete_user(
     user_id: int,
-    session=Depends(get_session),
-    current_user=Depends(get_current_user)
+    session:Session,
+    current_user: CurrentUser
     ):
     if current_user.id != user_id:
         raise HTTPException(
             status_code=HTTPStatus.FORBIDDEN,
             detail='Not enough permissions'
         )
-    session.delete(current_user)
-    session.commit()
+    await session.delete(current_user)
+    await session.commit()
     return {'message': 'User deleted'}
