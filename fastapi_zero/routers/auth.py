@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from fastapi_zero.database import get_session
 from fastapi_zero.models import User
+from fastapi_zero.schemas import Token
 from fastapi_zero.security import (
     create_access_token,
     get_current_user,
@@ -42,7 +43,7 @@ async def login_for_acess_token(
     return {'access_token': acess_token, 'token_type': 'Bearer'}
 
 
-@router.post('/refresh_token', response_model=Token)
+@app.post('/refresh_token', response_model=Token)
 async def refresh_access_token(user: CurrentUser):
     new_access_token = create_access_token(data={'sub': user.email})
 

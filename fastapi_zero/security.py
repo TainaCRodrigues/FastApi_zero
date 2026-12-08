@@ -40,7 +40,9 @@ def create_access_token(data: dict):
     return encode_jwt
 
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl='auth/token', refreshUrl='auth/refresh')
+oauth2_scheme = OAuth2PasswordBearer(
+    tokenUrl='auth/token', refreshUrl='auth/refresh'
+)
 
 
 async def get_current_user(
@@ -48,10 +50,10 @@ async def get_current_user(
     token: str = Depends(oauth2_scheme),
 ):
     credentials_exception = HTTPException(
-    status_code=HTTPStatus.UNAUTHORIZED,
-    detail='could not validate credentials',
-    headers={'WWW-Authenticate': 'Bearer'},
-)
+        status_code=HTTPStatus.UNAUTHORIZED,
+        detail='could not validate credentials',
+        headers={'WWW-Authenticate': 'Bearer'},
+    )
     try:
         payload = decode(
             token, settings.SECRET_KEY, algorithms=settings.ALGORITHM

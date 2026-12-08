@@ -17,13 +17,10 @@ def test_get_token(client, user):
 
 
 def test_token_expired_after_time(client, user):
-    with freeze_time('2023-07-14 12:00:00'):
+    with freeze_time('2028-07-14 12:00:00'):
         response = client.post(
             '/auth/token',
-            data={
-                'username': user.email,
-                'password': user.clean_password
-            },
+            data={'username': user.email, 'password': user.clean_password},
         )
         assert response.status_code == HTTPStatus.OK
         token = response.json()['access_token']
@@ -54,7 +51,7 @@ def test_token_inexistent_user(client):
 def test_token_wrong_password(client, user):
     response = client.post(
         '/auth/token',
-        data={'username': user.email, 'password': 'wrong_password'}
+        data={'username': user.email, 'password': 'wrong_password'},
     )
     assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.json() == {'detail': 'Incorrect email or password'}
@@ -78,10 +75,7 @@ def test_token_expired_dont_refresh(client, user):
     with freeze_time('2027-07-14 12:00:00'):
         response = client.post(
             '/auth/token',
-            data={
-                'username': user.email,
-                'password': user.clean_password
-            },
+            data={'username': user.email, 'password': user.clean_password},
         )
         assert response.status_code == HTTPStatus.OK
         token = response.json()['access_token']
@@ -90,7 +84,6 @@ def test_token_expired_dont_refresh(client, user):
         response = client.post(
             '/auth/refresh_token',
             headers={'Authorization': f'Bearer {token}'},
-
         )
         assert response.status_code == HTTPStatus.UNAUTHORIZED
         assert response.json() == {'detail': 'Could not validate credentials'}

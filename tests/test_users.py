@@ -31,7 +31,6 @@ def test_read_with_users(client, user, token):
     response = client.get(
         '/users/', headers={'Authorization': f'Bearer {token}'}
     )
-    # essa requisição users deu certo?
     assert response.status_code == HTTPStatus.OK
     assert response.json() == {'users': [user_schema]}
 
