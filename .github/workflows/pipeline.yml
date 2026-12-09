@@ -21,7 +21,7 @@ jobs:
         run: poetry install
 
       - name: Executar testes
-        run: poetry test
+        run: poetry run pytest
   
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
