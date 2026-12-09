@@ -53,7 +53,7 @@ def _mock_db_time(model, time=datetime(2026, 4, 3)):
 
     def fake_time_hook(mapper, connection, target):
         target.created_at = time
-        target.updated_at = time
+        target.update = time
 
     event.listen(model, 'before_insert', fake_time_hook)
 

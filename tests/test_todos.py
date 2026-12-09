@@ -8,7 +8,7 @@ from fastapi_zero.models import Todo, TodoState
 
 def test_create_todo(client, token):
     response = client.post(
-        '/todos/',
+        '/todo/',
         headers={'Authorization': f'Bearer {token}'},
         json={
             'title': 'Test todo',
@@ -41,7 +41,7 @@ async def test_list_todos_should_return_5_todos(session, client, user, token):
     await session.commit()
 
     response = client.get(
-        '/todos/',
+        '/todo/',
         headers={'Authorization': f'Bearer {token}'},
     )
 
@@ -57,7 +57,7 @@ async def test_list_todos_pagination_should_return_2_todos(
     await session.commit()
 
     response = client.get(
-        '/todos/?offset=1&limit=2',
+        '/todo/?offset=1&limit=2',
         headers={'Authorization': f'Bearer {token}'},
     )
 
@@ -75,7 +75,7 @@ async def test_list_todos_filter_title_should_return_5_todos(
     await session.commit()
 
     response = client.get(
-        '/todos/?title=Test todo 1',
+        '/todo/?title=Test todo 1',
         headers={'Authorization': f'Bearer {token}'},
     )
 
@@ -93,7 +93,7 @@ async def test_list_todos_filter_description_should_return_5_todos(
     await session.commit()
 
     response = client.get(
-        '/todos/?description=desc',
+        '/todo/?description=desc',
         headers={'Authorization': f'Bearer {token}'},
     )
 
@@ -127,7 +127,7 @@ async def test_list_todos_filter_combined_should_return_5_todos(
     await session.commit()
 
     response = client.get(
-        '/todos/?title=Test todo combined&description=combined&state=done',
+        '/todo/?title=Test todo combined&description=combined&state=done',
         headers={'Authorization': f'Bearer {token}'},
     )
 
@@ -136,7 +136,7 @@ async def test_list_todos_filter_combined_should_return_5_todos(
 
 def test_patch_todo_error(client, token):
     response = client.patch(
-        '/todos/10',
+        '/todo/10',
         json={},
         headers={'Authorization': f'Bearer {token}'},
     )
@@ -152,7 +152,7 @@ async def test_patch_todo(session, client, user, token):
     await session.commit()
 
     response = client.patch(
-        f'/todos/{todo.id}',
+        f'/todo/{todo.id}',
         json={'title': 'teste!'},
         headers={'Authorization': f'Bearer {token}'},
     )

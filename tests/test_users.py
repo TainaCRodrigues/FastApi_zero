@@ -11,7 +11,7 @@ def test_read_api(client):
 
 def test_create_user(client):
     response = client.post(
-        '/user/',
+        '/users/',
         json={
             'username': 'alice',
             'email': 'alice@exemple.com',

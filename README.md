@@ -68,7 +68,10 @@ poetry install
 Crie um arquivo `.env` na raiz do projeto e informe a URL do banco:
 
 ```dotenv
-DATABASE_URL=sqlite:///database.db
+DATABASE_URL=sqlite+aiosqlite:///database.db
+SECRET_KEY=gere-uma-chave-secreta
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
 ```
 
 Para SQLite, o arquivo sera criado automaticamente quando a aplicacao iniciar

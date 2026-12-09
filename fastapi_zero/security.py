@@ -41,7 +41,7 @@ def create_access_token(data: dict):
 
 
 oauth2_scheme = OAuth2PasswordBearer(
-    tokenUrl='auth/token', refreshUrl='auth/refresh'
+    tokenUrl='auth/token', refreshUrl='auth/refresh_token'
 )
 
 

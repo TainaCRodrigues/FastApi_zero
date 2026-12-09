@@ -47,7 +47,7 @@ class User(Base):
     )
 
     todos = relationship(
-        'todos',
+        'Todo',
         back_populates='user',
         cascade='all,delete-orphan',
         lazy='selectin',

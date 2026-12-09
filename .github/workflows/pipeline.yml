@@ -17,11 +17,17 @@ jobs:
       - name: Instalar o poetry
         run: pipx install poetry
 
+      - name: Instalar o plugin Poethepoet
+        run: poetry self add poethepoet==0.49.0
+
       - name: Instalar dependências
         run: poetry install
 
+      - name: Verificar formatacao
+        run: poetry format-check
+
       - name: Executar testes
-        run: poetry run pytest
+        run: poetry test
   
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}

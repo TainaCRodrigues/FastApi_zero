@@ -23,4 +23,4 @@ def test_jwt_invalid_token(client):
         headers={'Authorization': 'Bearer token-invalido'},
     )
     assert response.status_code == HTTPStatus.UNAUTHORIZED
-    assert response.json() == {'message': 'could not validate credentials'}
+    assert response.json() == {'detail': 'could not validate credentials'}

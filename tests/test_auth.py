@@ -36,7 +36,7 @@ def test_token_expired_after_time(client, user):
             },
         )
         assert response.status_code == HTTPStatus.UNAUTHORIZED
-        assert response.json() == {'detail': 'Could not validate credentials'}
+        assert response.json() == {'detail': 'could not validate credentials'}
 
 
 def test_token_inexistent_user(client):
@@ -86,4 +86,4 @@ def test_token_expired_dont_refresh(client, user):
             headers={'Authorization': f'Bearer {token}'},
         )
         assert response.status_code == HTTPStatus.UNAUTHORIZED
-        assert response.json() == {'detail': 'Could not validate credentials'}
+        assert response.json() == {'detail': 'could not validate credentials'}

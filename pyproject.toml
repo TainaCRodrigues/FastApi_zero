@@ -60,7 +60,7 @@ asyncio_default_fixture_loop_scope = 'function'
 extend-exclude = ["*.md", "migrations"]
 
 
-[tool.poe] 
+[tool.poe]
 poetry_command = ""
 
 [tool.poe.tasks]
@@ -69,6 +69,7 @@ format.sequence = [
   { cmd = "ruff check --fix ." },
   { cmd = "ruff format ." },
 ]
+format-check = { cmd = "ruff format --check ." }
 serve = "fastapi dev fastapi_zero/app.py"
 test.sequence = [
   "lint",
