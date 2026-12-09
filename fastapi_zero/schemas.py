@@ -1,5 +1,6 @@
-from fast_zero.models import TodoState
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+from fastapi_zero.models import TodoState
 
 
 class Message(BaseModel):

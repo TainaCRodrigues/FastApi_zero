@@ -1,9 +1,13 @@
 from http import HTTPStatus
 from typing import Annotated
 
-from fast_zero.database import get_session
-from fast_zero.models import Todo, User
-from fast_zero.schemas import (
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from fastapi_zero.database import get_session
+from fastapi_zero.models import Todo, User
+from fastapi_zero.schemas import (
     FilterTodo,
     Message,
     TodoList,
@@ -11,10 +15,7 @@ from fast_zero.schemas import (
     TodoSchema,
     TodoUpdate,
 )
-from fast_zero.security import get_current_user
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi_zero.security import get_current_user
 
 type Session = Annotated[AsyncSession, Depends(get_session)]
 type CurrentUser = Annotated[User, Depends(get_current_user)]

@@ -11,7 +11,7 @@ services:
       - "5433:5432"
 
   fastzero_app:
-    image: fastzero_app
+    image: fastapi-image
     entrypoint: ./entrypoint.sh
     build: .
     ports:
@@ -19,7 +19,8 @@ services:
     depends_on:
       - fastzero_database
     environment:
-      DATABASE_URL: postgresql+psycopg://app_user:app_password@fastzero_database:5433/app_db
+      DATABASE_URL: postgresql+psycopg://app_user:app_password@fastzero_database:5432/app_db
+    
 
 volumes:
   pgdata:

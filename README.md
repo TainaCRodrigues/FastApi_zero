@@ -74,6 +74,26 @@ DATABASE_URL=sqlite:///database.db
 Para SQLite, o arquivo sera criado automaticamente quando a aplicacao iniciar
 ou quando as migracoes forem executadas.
 
+### Executando com Docker Compose
+
+Crie um arquivo `.env` na raiz do projeto com as configuracoes de autenticacao:
+
+```dotenv
+SECRET_KEY=gere-uma-chave-secreta
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+```
+
+Entao construa e inicie a aplicacao e o banco:
+
+```bash
+docker compose up --build
+```
+
+O Compose configura a conexao com o PostgreSQL automaticamente. Para iniciar
+com `docker run`, tambem e necessario informar as variaveis de ambiente e
+disponibilizar um banco de dados.
+
 ## Executando a API
 
 ```bash

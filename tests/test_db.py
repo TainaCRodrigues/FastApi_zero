@@ -1,8 +1,9 @@
 from dataclasses import asdict
 
 import pytest
-from fast_zero.models import Todo, TodoState, User
 from sqlalchemy import select
+
+from fastapi_zero.models import Todo, TodoState, User
 
 
 @pytest.mark.asyncio
