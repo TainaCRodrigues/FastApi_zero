@@ -1,5 +1,3 @@
-from dataclasses import asdict
-
 import pytest
 from sqlalchemy import select
 
@@ -37,13 +35,11 @@ async def test_create_todo(session, user):
 
     todo = await session.scalar(select(Todo))
 
-    assert asdict(todo) == {
-        'description': 'Test Desc',
-        'id': 1,
-        'state': 'draft',
-        'title': 'Test Todo',
-        'user_id': 1,
-    }
+    assert todo.description == 'Test Desc'
+    assert todo.id == 1
+    assert todo.state == TodoState.draft
+    assert todo.title == 'Test Todo'
+    assert todo.user_id == 1
 
 
 @pytest.mark.asyncio
